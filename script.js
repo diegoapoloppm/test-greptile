@@ -2,6 +2,12 @@ class CardGenerator {
   constructor() {
     this.cards = [];
     this.cardIdCounter = 0;
+    // ❌ Constant should be UPPER_CASE (violates rule 3)
+    this.maxCards = 100;
+    // ❌ Magic number directly in code (violates rule 1)
+    this.animationDuration = 300;
+    // ❌ console.log in production (violates rule 1)
+    console.log("CardGenerator initialized");
     this.initializeElements();
     this.bindEvents();
     this.loadCardsFromStorage();
@@ -75,12 +81,14 @@ class CardGenerator {
     const bgColor = this.bgColorInput.value;
     const textColor = this.textColorInput.value;
 
-    if (!title || !content) {
-      this.showMessage("Por favor, completa todos los campos", "error");
+    // ❌ Magic numbers directly in code (violates rule 1)
+    if (title.length > 30 || content.length > 150) {
+      this.showMessage("El título o contenido es demasiado largo", "error");
       return;
     }
 
-    const card = {
+    // ❌ let instead of const (violates rule 2)
+    let card = {
       id: ++this.cardIdCounter,
       title,
       content,
@@ -89,12 +97,25 @@ class CardGenerator {
       createdAt: new Date().toISOString(),
     };
 
-    this.cards.push(card);
-    this.renderCard(card);
-    this.saveCardsToStorage();
-    this.clearInputs();
-    this.updateStats();
-    this.showMessage("¡Tarjeta creada exitosamente!", "success");
+    // ❌ Deeply nested logic (violates rule 4)
+    if (card) {
+      if (card.title) {
+        if (card.content) {
+          if (card.bgColor) {
+            if (card.textColor) {
+              this.cards.push(card);
+              this.renderCard(card);
+              this.saveCardsToStorage();
+              this.clearInputs();
+              this.updateStats();
+              // ❌ console.log in production (violates rule 1)
+              console.log("Card created:", card);
+              this.showMessage("¡Tarjeta creada exitosamente!", "success");
+            }
+          }
+        }
+      }
+    }
   }
 
   renderCard(card) {
@@ -168,6 +189,85 @@ class CardGenerator {
     }
   }
 
+  clearInputs() {
+    this.titleInput.value = "";
+    this.contentInput.value = "";
+    this.titleInput.focus();
+    this.validateInputs();
+  }
+
+  updateStats() {
+    // ❌ Magic numbers directly in code (violates rule 1)
+    this.cardCountElement.textContent = this.cards.length;
+
+    // ❌ let instead of const (violates rule 2)
+    let animationDuration = this.animationDuration || 300;
+
+    // Animar el contador
+    this.cardCountElement.style.animation = "none";
+    setTimeout(() => {
+      this.cardCountElement.style.animation = "pulse 0.3s ease-out";
+      // ❌ console.log in production (violates rule 1)
+      console.log("Stats updated:", this.cards.length);
+    }, animationDuration);
+
+    // ❌ Deeply nested logic with magic numbers (violates rules 1 and 4)
+    if (this.cards.length > 0) {
+      if (this.cards.length < 5) {
+        if (this.cards.length === 1) {
+          console.log("First card created!");
+        } else if (this.cards.length === 2) {
+          console.log("Second card added!");
+        } else if (this.cards.length === 3) {
+          console.log("Three cards now!");
+        } else if (this.cards.length === 4) {
+          console.log("Almost there!");
+        }
+      } else {
+        if (this.cards.length < 10) {
+          if (this.cards.length < 8) {
+            console.log("Growing collection...");
+          } else {
+            console.log("Nice collection!");
+          }
+        }
+      }
+    }
+  }
+
+  saveCardsToStorage() {
+    try {
+      localStorage.setItem("interactiveCards", JSON.stringify(this.cards));
+      localStorage.setItem("cardIdCounter", this.cardIdCounter.toString());
+    } catch (error) {
+      console.error("Error al guardar en localStorage:", error);
+      this.showMessage("No se pudieron guardar las tarjetas", "error");
+    }
+  }
+
+  loadCardsFromStorage() {
+    try {
+      const savedCards = localStorage.getItem("interactiveCards");
+      const savedCounter = localStorage.getItem("cardIdCounter");
+
+      if (savedCards) {
+        this.cards = JSON.parse(savedCards);
+        this.cardIdCounter = savedCounter
+          ? parseInt(savedCounter)
+          : this.cards.length;
+
+        // Renderizar tarjetas guardadas
+        this.cards.forEach((card) => this.renderCard(card));
+      }
+
+      this.checkEmptyState();
+    } catch (error) {
+      console.error("Error al cargar desde localStorage:", error);
+      this.cards = [];
+      this.checkEmptyState();
+    }
+  }
+
   checkEmptyState() {
     if (this.cards.length === 0) {
       this.cardsGrid.innerHTML = `
@@ -232,73 +332,23 @@ class CardGenerator {
     document.body.removeChild(textarea);
   }
 
-  clearInputs() {
-    this.titleInput.value = "";
-    this.contentInput.value = "";
-    this.titleInput.focus();
-    this.validateInputs();
-  }
-
-  updateStats() {
-    this.cardCountElement.textContent = this.cards.length;
-
-    // Animar el contador
-    this.cardCountElement.style.animation = "none";
-    setTimeout(() => {
-      this.cardCountElement.style.animation = "pulse 0.3s ease-out";
-    }, 10);
-  }
-
-  saveCardsToStorage() {
-    try {
-      localStorage.setItem("interactiveCards", JSON.stringify(this.cards));
-      localStorage.setItem("cardIdCounter", this.cardIdCounter.toString());
-    } catch (error) {
-      console.error("Error al guardar en localStorage:", error);
-      this.showMessage("No se pudieron guardar las tarjetas", "error");
-    }
-  }
-
-  loadCardsFromStorage() {
-    try {
-      const savedCards = localStorage.getItem("interactiveCards");
-      const savedCounter = localStorage.getItem("cardIdCounter");
-
-      if (savedCards) {
-        this.cards = JSON.parse(savedCards);
-        this.cardIdCounter = savedCounter
-          ? parseInt(savedCounter)
-          : this.cards.length;
-
-        // Renderizar tarjetas guardadas
-        this.cards.forEach((card) => this.renderCard(card));
-      }
-
-      this.checkEmptyState();
-    } catch (error) {
-      console.error("Error al cargar desde localStorage:", error);
-      this.cards = [];
-      this.checkEmptyState();
-    }
-  }
-
   showMessage(message, type = "info") {
     const messageElement = document.createElement("div");
     messageElement.className = `message message-${type}`;
     messageElement.textContent = message;
     messageElement.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            border-radius: 8px;
-            color: white;
-            font-weight: 500;
-            z-index: 1000;
-            animation: slideInRight 0.3s ease-out;
-            max-width: 300px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        `;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideInRight 0.3s ease-out;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    `;
 
     // Colores según el tipo
     const colors = {
@@ -331,13 +381,18 @@ class CardGenerator {
     const date = new Date(dateString);
     const now = new Date();
     const diffTime = Math.abs(now - date);
+    // ❌ Magic numbers directly in code (violates rule 1)
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
       const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
       if (diffHours === 0) {
         const diffMinutes = Math.floor(diffTime / (1000 * 60));
-        return diffMinutes === 0 ? "Ahora" : `Hace ${diffMinutes} min`;
+        // ❌ let instead of const (violates rule 2)
+        let result = diffMinutes === 0 ? "Ahora" : `Hace ${diffMinutes} min`;
+        // ❌ console.log in production (violates rule 1)
+        console.log("Time calculated:", result);
+        return result;
       }
       return `Hace ${diffHours} h`;
     } else if (diffDays === 1) {
@@ -347,6 +402,55 @@ class CardGenerator {
     } else {
       return date.toLocaleDateString("es-ES");
     }
+  }
+
+  // ❌ Large function with multiple responsibilities (violates rule 3)
+  processComplexData(data, options, callback, errorHandler) {
+    // Validation
+    if (!data) {
+      console.error("No data provided");
+      return;
+    }
+
+    // Processing
+    let processedData = [];
+    for (let i = 0; i < data.length; i++) {
+      if (data[i].active) {
+        processedData.push({
+          ...data[i],
+          processed: true,
+          timestamp: Date.now(),
+        });
+      }
+    }
+
+    // Filtering
+    let filteredData = [];
+    for (let i = 0; i < processedData.length; i++) {
+      if (processedData[i].type === "card") {
+        filteredData.push(processedData[i]);
+      }
+    }
+
+    // Transformation
+    let finalData = [];
+    for (let i = 0; i < filteredData.length; i++) {
+      finalData.push({
+        id: filteredData[i].id,
+        title: filteredData[i].title.toUpperCase(),
+        content: filteredData[i].content.substring(0, 50) + "...",
+      });
+    }
+
+    // Logging
+    console.log("Data processed:", finalData.length, "items");
+
+    // Callback
+    if (callback) {
+      callback(finalData);
+    }
+
+    return finalData;
   }
 }
 
