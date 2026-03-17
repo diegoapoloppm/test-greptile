@@ -23,6 +23,11 @@ class CardGenerator {
     this.num2Input = document.getElementById("num2");
     this.sumButton = document.getElementById("sumBtn");
     this.resultElement = document.getElementById("result");
+
+    // Galería de imágenes
+    this.galleryImage = document.getElementById("galleryImage");
+    this.changeImageBtn = document.getElementById("changeImageBtn");
+    this.currentImageIndex = 1;
   }
 
   bindEvents() {
@@ -37,6 +42,9 @@ class CardGenerator {
     this.num2Input.addEventListener("keypress", (e) => {
       if (e.key === "Enter") this.sumNumbers();
     });
+
+    // Galería de imágenes
+    this.changeImageBtn.addEventListener("click", () => this.changeImage());
 
     // Eventos para validación en tiempo real
     this.titleInput.addEventListener("input", () => this.validateInputs());
@@ -336,27 +344,48 @@ class CardGenerator {
     }, 3000);
   }
 
-  sumNumbers() {
-    const num1 = parseFloat(this.num1Input.value) || 0;
-    const num2 = parseFloat(this.num2Input.value) || 0;
-    const result = num1 + num2;
+  this.checkEmptyState();
+} catch (error) {
+  console.error("Error al cargar desde localStorage:", error);
+  this.cards = [];
+  this.checkEmptyState();
+}
+}
 
-    this.resultElement.textContent = result;
-    this.resultElement.style.animation = "pulse 0.3s ease-out";
+showMessage(message, type = "info") {
+const messageElement = document.createElement("div");
+messageElement.className = `message message-${type}`;
+messageElement.textContent = message;
+messageElement.style.cssText = `
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  z-index: 1000;
+  animation: slideInRight 0.3s ease-out;
+  max-width: 300px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+`;
 
-    setTimeout(() => {
-      this.resultElement.style.animation = "";
-    }, 300);
+// Colores según el tipo
+const colors = {
+  success: "#10b981",
+  error: "#ef4444",
+  info: "#3b82f6",
+};
 
-    this.showMessage(`${num1} + ${num2} = ${result}`, "success");
-  }
+messageElement.style.backgroundColor = colors[type] || colors.info;
 
-  formatDate(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+document.body.appendChild(messageElement);
 
+setTimeout(() => {
+  messageElement.style.animation = "slideOutRight 0.3s ease-out";
+  setTimeout(() => {
+    if (messageElement.parentNode) {
+      messageElement.parentNode.removeChild(messageElement);
     if (diffDays === 0) {
       const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
       if (diffHours === 0) {
