@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Tarjetas Interactivas</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 Generador de Tarjetas Interactivas</h1>
+            <p>Crea tarjetas personalizadas con colores y efectos</p>
+        </header>
+
+        <main>
+            <section class="controls">
+                <div class="input-group">
+                    <label for="cardTitle">Título de la tarjeta:</label>
+                    <input type="text" id="cardTitle" placeholder="Escribe un título..." maxlength="30">
+                </div>
+
+                <div class="input-group">
+                    <label for="cardContent">Contenido:</label>
+                    <textarea id="cardContent" placeholder="Escribe el contenido de tu tarjeta..." maxlength="150"></textarea>
+                </div>
+
+                <div class="color-controls">
+                    <div class="input-group">
+                        <label for="bgColor">Color de fondo:</label>
+                        <input type="color" id="bgColor" value="#6366f1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="textColor">Color del texto:</label>
+                        <input type="color" id="textColor" value="#ffffff">
+                    </div>
+                </div>
+
+                <button id="createCard" class="btn-primary">Crear Tarjeta</button>
+            </section>
+
+            <section class="cards-container">
+                <div id="cardsGrid" class="cards-grid">
+                    <!-- Las tarjetas se generarán aquí dinámicamente -->
+                </div>
+            </section>
+
+            <section class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="cardCount">0</span>
+                    <span class="stat-label">Tarjetas Creadas</span>
+                </div>
+                <button id="clearAll" class="btn-secondary">Limpiar Todo</button>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
