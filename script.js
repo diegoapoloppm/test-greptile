@@ -17,11 +17,34 @@ class CardGenerator {
     this.clearButton = document.getElementById("clearAll");
     this.cardsGrid = document.getElementById("cardsGrid");
     this.cardCountElement = document.getElementById("cardCount");
+
+    // Calculadora
+    this.num1Input = document.getElementById("num1");
+    this.num2Input = document.getElementById("num2");
+    this.sumButton = document.getElementById("sumBtn");
+    this.resultElement = document.getElementById("result");
+
+    // Galería de imágenes
+    this.galleryImage = document.getElementById("galleryImage");
+    this.changeImageBtn = document.getElementById("changeImageBtn");
+    this.currentImageIndex = 1;
   }
 
   bindEvents() {
     this.createButton.addEventListener("click", () => this.createCard());
     this.clearButton.addEventListener("click", () => this.clearAllCards());
+
+    // Calculadora
+    this.sumButton.addEventListener("click", () => this.sumNumbers());
+    this.num1Input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") this.num2Input.focus();
+    });
+    this.num2Input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") this.sumNumbers();
+    });
+
+    // Galería de imágenes
+    this.changeImageBtn.addEventListener("click", () => this.changeImage());
 
     // Eventos para validación en tiempo real
     this.titleInput.addEventListener("input", () => this.validateInputs());
@@ -287,18 +310,18 @@ class CardGenerator {
     messageElement.className = `message message-${type}`;
     messageElement.textContent = message;
     messageElement.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            border-radius: 8px;
-            color: white;
-            font-weight: 500;
-            z-index: 1000;
-            animation: slideInRight 0.3s ease-out;
-            max-width: 300px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        `;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideInRight 0.3s ease-out;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    `;
 
     // Colores según el tipo
     const colors = {
@@ -321,18 +344,48 @@ class CardGenerator {
     }, 3000);
   }
 
-  escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
+  this.checkEmptyState();
+} catch (error) {
+  console.error("Error al cargar desde localStorage:", error);
+  this.cards = [];
+  this.checkEmptyState();
+}
+}
 
-  formatDate(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffTime = Math.abs(now - date);
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+showMessage(message, type = "info") {
+const messageElement = document.createElement("div");
+messageElement.className = `message message-${type}`;
+messageElement.textContent = message;
+messageElement.style.cssText = `
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  z-index: 1000;
+  animation: slideInRight 0.3s ease-out;
+  max-width: 300px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+`;
 
+// Colores según el tipo
+const colors = {
+  success: "#10b981",
+  error: "#ef4444",
+  info: "#3b82f6",
+};
+
+messageElement.style.backgroundColor = colors[type] || colors.info;
+
+document.body.appendChild(messageElement);
+
+setTimeout(() => {
+  messageElement.style.animation = "slideOutRight 0.3s ease-out";
+  setTimeout(() => {
+    if (messageElement.parentNode) {
+      messageElement.parentNode.removeChild(messageElement);
     if (diffDays === 0) {
       const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
       if (diffHours === 0) {
@@ -347,6 +400,24 @@ class CardGenerator {
     } else {
       return date.toLocaleDateString("es-ES");
     }
+  }
+
+  duplicateCard(cardId) {
+    const card = this.cards.find((card) => card.id === cardId);
+    const newCard = {
+      id: ++this.cardIdCounter,
+      title: `${card.title} (copia)`,
+      content: card.content,
+      bgColor: card.bgColor,
+      textColor: card.textColor,
+      createdAt: new Date().toISOString(),
+    };
+
+    this.cards.push(newCard);
+    this.renderCard(newCard);
+    this.saveCardsToStorage();
+    this.updateStats();
+    this.showMessage("¡Tarjeta duplicada!", "success");
   }
 }
 
