@@ -17,11 +17,26 @@ class CardGenerator {
     this.clearButton = document.getElementById("clearAll");
     this.cardsGrid = document.getElementById("cardsGrid");
     this.cardCountElement = document.getElementById("cardCount");
+
+    // Calculadora
+    this.num1Input = document.getElementById("num1");
+    this.num2Input = document.getElementById("num2");
+    this.sumButton = document.getElementById("sumBtn");
+    this.resultElement = document.getElementById("result");
   }
 
   bindEvents() {
     this.createButton.addEventListener("click", () => this.createCard());
     this.clearButton.addEventListener("click", () => this.clearAllCards());
+
+    // Calculadora
+    this.sumButton.addEventListener("click", () => this.sumNumbers());
+    this.num1Input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") this.num2Input.focus();
+    });
+    this.num2Input.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") this.sumNumbers();
+    });
 
     // Eventos para validación en tiempo real
     this.titleInput.addEventListener("input", () => this.validateInputs());
@@ -287,18 +302,18 @@ class CardGenerator {
     messageElement.className = `message message-${type}`;
     messageElement.textContent = message;
     messageElement.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 15px 20px;
-            border-radius: 8px;
-            color: white;
-            font-weight: 500;
-            z-index: 1000;
-            animation: slideInRight 0.3s ease-out;
-            max-width: 300px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-        `;
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 500;
+      z-index: 1000;
+      animation: slideInRight 0.3s ease-out;
+      max-width: 300px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    `;
 
     // Colores según el tipo
     const colors = {
@@ -321,10 +336,19 @@ class CardGenerator {
     }, 3000);
   }
 
-  escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
+  sumNumbers() {
+    const num1 = parseFloat(this.num1Input.value) || 0;
+    const num2 = parseFloat(this.num2Input.value) || 0;
+    const result = num1 + num2;
+
+    this.resultElement.textContent = result;
+    this.resultElement.style.animation = "pulse 0.3s ease-out";
+
+    setTimeout(() => {
+      this.resultElement.style.animation = "";
+    }, 300);
+
+    this.showMessage(`${num1} + ${num2} = ${result}`, "success");
   }
 
   formatDate(dateString) {
@@ -347,6 +371,24 @@ class CardGenerator {
     } else {
       return date.toLocaleDateString("es-ES");
     }
+  }
+
+  duplicateCard(cardId) {
+    const card = this.cards.find((card) => card.id === cardId);
+    const newCard = {
+      id: ++this.cardIdCounter,
+      title: `${card.title} (copia)`,
+      content: card.content,
+      bgColor: card.bgColor,
+      textColor: card.textColor,
+      createdAt: new Date().toISOString(),
+    };
+
+    this.cards.push(newCard);
+    this.renderCard(newCard);
+    this.saveCardsToStorage();
+    this.updateStats();
+    this.showMessage("¡Tarjeta duplicada!", "success");
   }
 }
 
